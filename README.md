@@ -1,73 +1,76 @@
-# AutoLeadGen V3 — معاينة تقييم للمشترين المحتملين
+# AutoLeadGen V3 — Evaluation Preview
 
-> **هذا الريبو للمعاينة والتقييم فقط — لا يحتوي على أي سورس كود.**
-> الكود الكامل متاح في مستودع خاص (Private) يُمنح الوصول إليه للشركات الجادة بعد اتفاقية تقييم.
+> **Public preview only — this repository contains no source code.**
+> The complete codebase is held in a separate private repository and access is granted to serious evaluators under an evaluation arrangement.
 
-AutoLeadGen نظام محلي (Local-First) لاكتشاف عملاء الأنشطة التجارية محليًا ودوليًا، وتنظيف بياناتهم وإزالة التكرار وتقييمهم (0–100)، وإدارتهم في CRM، مع تواصل مُشرَف عليه عبر WhatsApp والبريد وInstagram وFacebook — **بدون أي اشتراكات أو مفاتيح API مدفوعة**.
+AutoLeadGen is a local-first system for discovering local and international businesses, cleaning and deduplicating their contact data, scoring them (0–100), managing them in a local CRM, and running supervised outreach via WhatsApp, email, Instagram, and Facebook — **with no paid subscriptions or paid API keys required**.
 
 ---
 
-## أبرز القدرات
+## Key capabilities
 
-| القدرة | الحالة |
+| Capability | Status |
 |---|---|
-| اكتشاف Google Maps (أرقام حقيقية فقط — بلا اختلاق) | ✅ مُتحقق منه حيًا |
-| اكتشاف OpenStreetMap عبر Overpass API | ✅ مُتحقق منه حيًا |
-| اكتشاف Wikidata عبر SPARQL | ✅ يعمل |
-| تطبيع هواتف دولي + كشف الخطوط الأرضية | ✅ مُختبَر (19 اختبارًا) |
-| كشف تكرار خماسي المستويات + دمج ذكي | ✅ مُختبَر |
-| تقييم العملاء 0–100 | ✅ مُختبَر |
-| تصنيف نشاط محلي (TF-IDF، بلا APIs خارجية) | ✅ مُختبَر |
-| CRM محلي (SQLite/WAL) مع دورة حياة ومتابعات | ✅ مُختبَر |
-| واتساب: روابط مباشرة + جلسة ويب بإشراف بشري | يتطلب حساب المشتري |
-| بريد SMTP/IMAP مع تشفير كلمات المرور | يتطلب صندوق بريد المشتري |
-| Facebook Business Finder (Meta Graph API الرسمي) | يتطلب تطبيق Meta للمطورين |
-| Instagram DM (متصفح المشتري نفسه) | تجريبي — انظر القيود |
-| REST API + WebSocket (JWT + RBAC) | ✅ مُختبَر |
-| نسخ احتياطي واسترجاع آمن | ✅ مُختبَر |
+| Google Maps discovery (real numbers only — never fabricated) | ✅ Live-verified |
+| OpenStreetMap discovery via Overpass API | ✅ Live-verified |
+| Wikidata discovery via SPARQL | ✅ Working |
+| International phone normalization + landline detection | ✅ Tested |
+| Five-level duplicate detection + smart merging | ✅ Tested |
+| Lead scoring (0–100) | ✅ Tested |
+| Local industry classification (TF-IDF, no external APIs) | ✅ Tested |
+| Local CRM (SQLite/WAL) with lifecycle and follow-ups | ✅ Tested |
+| WhatsApp: direct links + supervised web session | Requires buyer's own account |
+| Email SMTP/IMAP with encrypted stored passwords | Requires buyer's own mailbox |
+| Facebook Business Finder (official Meta Graph API) | Requires buyer's Meta developer app |
+| Instagram DM (buyer's own browser/session) | Experimental — see limitations |
+| REST API + WebSocket (JWT + RBAC) | ✅ Tested |
+| Secure backup and restore | ✅ Tested |
 
 ---
 
-## المعمارية باختصار
+## Architecture at a glance
 
-```mermaid
-flowchart TD
-    UI[Streamlit UI — واجهة عربية كاملة] --> SVC[طبقة الخدمات]
-    SVC --> PIPE[Pipeline: Clean → Dedup → Score]
-    SVC --> DB[(SQLite — WAL)]
-    SVC --> INT[Integrations: Maps / Overpass / Wikidata / WhatsApp / Email / Facebook / Instagram]
-    API[FastAPI + WebSocket — JWT/RBAC] --> SVC
+```text
+Streamlit UI (Arabic interface)
+        |
+        v
+Services layer
+        |-- Pipeline: Clean → Deduplicate → Score
+        |-- Database: SQLite (WAL)
+        '-- Integrations: Maps / Overpass / Wikidata / WhatsApp / Email / Facebook / Instagram
+
+FastAPI + WebSocket (JWT/RBAC) sits on top of the same services layer.
 ```
 
-التفاصيل الكاملة في [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+Full details: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
-## أدلة الجودة (قابلة للتحقق)
+## Quality evidence (verifiable by the buyer)
 
-- **185 اختبارًا آليًا — 185 ناجح / 0 فاشل** (في بيئة التطوير، وفي نسخة التثبيت النظيفة، وفي نسخة التسليم نفسها).
-- **تثبيت نظيف مُجرّب:** بيئة افتراضية جديدة من الصفر → `pip check` نظيف → كل الاختبارات خضراء.
-- **بحث Google Maps حي مُجرّب فعليًا:** استخراج نتائج حقيقية (اسم/هاتف/عنوان/GPS) + منع تكرار + حفظ ودمج في قاعدة البيانات.
-- **أمان:** Argon2id لكلمات المرور، JWT مع صلاحيات RBAC، تشفير Fernet لكلمات البريد، الأسرار تُولّد محليًا فقط، والـ API مربوط بـ localhost افتراضيًا.
-- **لا توجد أي بيانات عملاء أو جلسات في نسخة التسليم** — قاعدة بيانات فارغة تُنشأ عند أول تشغيل، وحساب المدير يُنشئه المشتري بنفسه (لا كلمات مرور افتراضية).
+- **185 automated tests — 185 passed / 0 failed** (in the development environment, in a clean virtual environment, and in the delivery copy itself).
+- **Clean install proven:** fresh virtual environment from scratch → `pip check` clean → all tests green.
+- **Google Maps live discovery proven:** real businesses extracted (name / phone / address / GPS), duplicate prevention verified live, and save + merge into the database verified.
+- **Security:** Argon2id password hashing, JWT sessions with RBAC, Fernet-encrypted SMTP passwords, secrets generated locally only, API bound to localhost by default.
+- **No customer data, sessions, or secrets in the delivery copy** — an empty database is created on first run, and the first admin account is created by the buyer (no default passwords).
 
-التفاصيل في [docs/EVALUATION_SUMMARY.md](docs/EVALUATION_SUMMARY.md).
-
----
-
-## حدود معروفة (بشفافية)
-
-- أتمتة متصفح المنصات (خرائط جوجل/واتساب/إنستجرام) قد تخالف شروط استخدامها — مسؤولية المشغّل، وموثقة في [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
-- قاعدة SQLite لجهاز واحد — ليست بنية SaaS متعددة المستأجرين في هذه النسخة.
-- الإرسال الحي لأي منصة يحتاج حسابات المشتري وصلاحياته الخاصة — لم يتم ادعاء نجاحه دون اختبار فعلي.
+Details: [docs/EVALUATION_SUMMARY.md](docs/EVALUATION_SUMMARY.md).
 
 ---
 
-## طلب الوصول والتواصل
+## Known limitations (stated transparently)
 
-للحصول على نسخة التقييم الكاملة (السورس الكامل) للفحص التقني:
+- Browser automation against Google Maps / WhatsApp Web / Instagram may violate those platforms' terms of use and can lead to account restrictions; use is the operator's responsibility. See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md).
+- SQLite targets a single machine — not a multi-tenant SaaS backend in this build.
+- Live sending on any platform requires the buyer's own accounts and permissions; no untested live-send success is claimed.
 
-- افتح Issue هنا بعنوان "طلب وصول للتقييم" مع اسم الشركة، **أو**
-- راسلنا على: **taiemfahmy19@gmail.com**
+---
 
-> بإرسال طلب الوصول أنت توافق على أن أي وصول يُمنح لغرض التقييم فقط، وأنه **ممنوع النسخ أو إعادة التوزيع أو الاستخدام التجاري** دون اتفاق مكتوب (انظر [LICENSE](LICENSE)).
+## Request access / contact
+
+To request evaluation access to the full private codebase:
+
+- Open an issue here titled **"Evaluation access request"** with your company name, **or**
+- Email: **taiemfahmy19@gmail.com**
+
+> Access is granted for evaluation only. Copying, redistribution, or commercial use without a written agreement is prohibited (see [LICENSE](LICENSE)).

@@ -1,16 +1,19 @@
-# حدود معروفة (Known Limitations)
+# Known limitations
 
-## الامتثال والمنصات
-- كشط خرائط جوجل آليًا قد يخالف شروط جوجل؛ أتمتة واتساب ويب وInstagram DM قد تخالف شروط تلك المنصات وقد تعرّض الحسابات/الأرقام للحظر أو التقييد. الفواصل البشرية والحدود اليومية المدمجة **تقلل** المخاطر لكنها لا تلغيها. الطرق الرسمية (Google Places API، WhatsApp Business API، Instagram Messaging API) تتطلب مفاتيح/مراجعات من المنصات ولم تُضمّن في هذه النسخة.
-- إشارة Wikidata التجارية ضعيفة (كثير من النتائج كيانات إدارية).
+## Platform compliance
 
-## النطاق والتشغيل
-- قاعدة SQLite لجهاز واحد: لا تعدد مستأجرين ولا تزامن متعدد الأجهزة في هذه النسخة.
-- الواجهة Streamlit لجلسة مستخدم واحدة على الجهاز — ليست خادم ويب عام.
-- الـ API مربوط بـ localhost افتراضيًا؛ فتحه على الشبكة مسؤولية المشغّل.
-- التصنيف بالذكاء المحلي (TF-IDF) قواعدي تقريبي وليس نموذجًا مدرّبًا ضخمًا.
+- Automated Google Maps scraping may violate Google's terms; browser-automated WhatsApp Web messaging and Instagram DMs may violate those platforms' terms and can lead to account/number restrictions or bans. The built-in human-like delays and daily caps **reduce** risk but do not eliminate it. Official routes (Google Places API, WhatsApp Business API, Instagram Messaging API) require platform keys/reviews and are not included in this build.
+- Wikidata's commercial signal is weak (many results are administrative entities rather than businesses).
 
-## ما لم يتم إثباته بحساب حقيقي (بصراحة)
-- إرسال رسائل WhatsApp/Instagram/بريد حقيقية — يحتاج حسابات المشتري.
-- تكامل Meta الرسمي بحساب مطور حقيقي.
-- كل ما سبق موثّق كمسارات إعداد جاهزة، دون ادعاء نجاح حي لم يتم اختباره.
+## Scope and operation
+
+- SQLite targets a single machine: no multi-tenancy and no multi-device sync in this build.
+- The Streamlit UI serves one desktop user session; it is not a public web server.
+- The API binds to localhost by default; exposing it to a network is the operator's responsibility.
+- Local TF-IDF classification is heuristic and approximate, not a large trained model.
+
+## Not proven with a real account (stated honestly)
+
+- Real WhatsApp / Instagram / email sending — requires the buyer's own accounts.
+- Official Meta integration with a real developer app.
+- Everything above is documented as ready-to-configure paths, with no untested live-send success claimed.

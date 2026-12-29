@@ -1,46 +1,46 @@
-# ملخص التقييم التقني (أقسام قابلة للتحقق من المشتري)
+# Technical evaluation summary (buyer-verifiable)
 
-## الاختبارات والجودة
+## Tests and quality
 
-| المقياس | النتيجة |
+| Metric | Result |
 |---|---|
-| إجمالي الاختبارات الآلية | 185 |
-| الناجح | 185 |
-| الفاشل | 0 |
-| المتجاوز (Skipped) | 0 |
-| تشغيل في بيئة نظيفة (venv جديدة) | ✅ 185/185 |
-| تشغيل داخل نسخة التسليم نفسها | ✅ 185/185 |
+| Total automated tests | 185 |
+| Passed | 185 |
+| Failed | 0 |
+| Skipped | 0 |
+| Run in a fresh virtual environment | ✅ 185/185 |
+| Run inside the delivery copy itself | ✅ 185/185 |
 
-التغطية قوية على: تنظيف الهواتف، منع التكرار والدمج، التقييم، قاعدة البيانات والتزامن، المصادقة والصلاحيات، الـ API، البريد (SMTP/IMAP وهمي آمن)، الاسترجاع والاستئناف، والواجهات (AppTest). ضعيفة بالضرورة على الإرسال الحي لمنصات خارجية (يحتاج حسابات المشتري).
+Coverage is strong on: phone cleaning/normalization, deduplication and merging, scoring, database and concurrency, authentication and RBAC, the API, email (safe mocked SMTP/IMAP), recovery/resume, and UI rendering (AppTest). Coverage of live third-party sending is necessarily limited because it requires the buyer's own accounts.
 
-## بحث Google Maps الحي (تم تنفيذه فعليًا أثناء الفحص)
+## Google Maps live discovery (actually executed during verification)
 
-- بحث تجريبي محدود (3 نتائج) أعاد شركات حقيقية بأسماء وهواتف وعناوين وإحداثيات GPS.
-- منع التكرار مُتحقق منه حيًا: التشغيل الثاني بأرقام مستبعدة أعاد نتائج مختلفة تمامًا (تداخل = صفر).
-- الحفظ والدمج في قاعدة البيانات مُتحقق منهما (حفظ 3، إعادة إدخال → دمج بلا تكرار).
-- الحد الأقصى للبحث الواحد: **50 نتيجة** (حماية ضد الحظر) — موثّق كما هو في الكود.
+- A limited live search (3 results) returned real businesses with names, phones, addresses, and GPS coordinates.
+- Duplicate prevention was verified live: a second run excluding already-seen phones returned entirely different results (overlap = empty).
+- Save + merge into the database was verified: 3 saved; re-inserting the same business merged correctly with no duplicate row.
+- Per-search cap is honestly documented in code and docs: **50 results per search** (anti-ban protection).
 
-## التثبيت من الصفر
+## Clean install
 
-1. `pip install -r requirements.txt` داخل venv جديدة — نجح.
-2. `pip check` — نظيف بلا تعارضات.
-3. `python -m pytest tests -q` — 185 خضراء.
-4. أول تشغيل ينشئ قاعدة فارغة وحساب المدير من نموذج الواجهة (لا كلمات افتراضية).
+1. `pip install -r requirements.txt` in a fresh venv — succeeded.
+2. `pip check` — clean, no conflicts.
+3. `python -m pytest tests -q` — 185 green.
+4. First run creates an empty database; the first admin account is created from the UI setup form (no default passwords).
 
-## الأمان والخصوصية
+## Security and privacy
 
-- لا أسرار ولا بيانات عملاء ولا جلسات في نسخة التسليم أو تاريخ Git الخاص بها (تم فحص التاريخ كاملًا).
-- كلمات المرور: Argon2id. جلسات API: JWT (24 ساعة) مع RBAC وحد معدل على الدخول.
-- كلمات مرور البريد مشفرة بـ Fernet قبل الحفظ.
-- ربط البريد من الهاتف ولوحة التحكم عن بُعد وتطبيق الموبايل **أُزيلت بالكامل** من نسخة التسليم (المسارات تعيد 404).
+- No secrets, customer data, or sessions in the delivery copy or its git history (history was scanned in full).
+- Passwords: Argon2id. API sessions: JWT (24h) with RBAC and login rate limiting.
+- SMTP passwords are Fernet-encrypted before storage.
+- Phone-based email QR linking, the phone remote-control UI, and the mobile app were **completely removed** from the delivery build (those routes return 404).
 
-## ما يحتاجه المشتري من حساباته الخاصة
+## What the buyer must provide
 
-| التكامل | المطلوب |
+| Integration | Buyer provides |
 |---|---|
-| جلسة واتساب | حساب واتساب + مسح QR |
-| بريد SMTP/IMAP | صندوق بريد + كلمة مرور تطبيقات |
-| Facebook الرسمي | تطبيق Meta للمطورين + صلاحيات OAuth |
-| Instagram | حسابه الخاص (تجريبي — انظر القيود) |
-| خرائط جوجل الحي | متصفح Chromium مثبت (لا حساب) |
-| Overpass / Wikidata | لا حاجة لأي حساب |
+| WhatsApp session | Own WhatsApp account + QR scan |
+| Email SMTP/IMAP | Own mailbox + app password |
+| Official Facebook | Meta developer app + OAuth permissions |
+| Instagram | Own account (experimental — see limitations) |
+| Live Google Maps | Installed Chromium (no account needed) |
+| Overpass / Wikidata | Nothing (public) |
